@@ -6,11 +6,11 @@
     <title>EMI Decision Scorecard</title>
     <style>
         :root {
-            --bg-color: #f8fafc;
-            --card-bg: #ffffff;
+            --bg-color: #1d87cd; /* Updated to Light Blue */
+            --card-bg: #c6aaaa;
             --text-main: #0f172a;
             --text-muted: #64748b;
-            --border-color: #e2e8f0;
+            --border-color: #041a36;
             --primary: #2563eb;
             --green: #16a34a;
             --yellow: #ca8a04;
@@ -36,28 +36,62 @@
         /* Responsive Main Container */
         .container {
             width: 100%;
-            max-width: 900px; /* Expands wider on large screens */
+            max-width: 900px;
             background: var(--card-bg);
             border-radius: 20px;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
-            padding: clamp(20px, 4vw, 40px); /* Fluid padding scaling */
+            padding: clamp(20px, 4vw, 40px);
             border: 1px solid var(--border-color);
         }
 
+        /* Centered Header Layout with Right-Aligned Clear Button */
+        .header-bar {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .header-text {
+            grid-column: 2;
+            text-align: center;
+        }
+
         h1 {
-            font-size: clamp(1.4rem, 2.5vw, 2rem);
+            font-size: clamp(2rem, 3.5vw, 3rem);
             font-weight: 800;
             letter-spacing: -0.02em;
-            margin: 0 0 8px 0;
+            margin: 0 0 4px 0;  
             text-align: center;
+            color: #ed1511; /* Added light parrot green */
         }
 
         p.subtitle {
             color: var(--text-muted);
             font-size: clamp(0.875rem, 1.5vw, 1rem);
-            margin: 0 0 24px 0;
-            text-align: center;
+            margin: 0;
             line-height: 1.4;
+            text-align: center;
+        }
+
+        .btn-clear {
+            grid-column: 3;
+            justify-self: end;
+            background-color: #f1f5f9;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .btn-clear:hover {
+            background-color: #e2e8f0;
+            color: var(--text-main);
         }
 
         .question-list {
@@ -219,6 +253,17 @@
                 border-radius: 14px;
             }
 
+            .header-bar {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .btn-clear {
+                align-self: center;
+            }
+
             .question-item {
                 flex-direction: column;
                 align-items: flex-start;
@@ -238,8 +283,13 @@
 <body>
 
 <main class="container">
-    <h1>Decision Scorecard</h1>
-    <p class="subtitle">Evaluate your loan or purchase decision by answering the questions below.</p>
+    <div class="header-bar">
+        <div class="header-text">
+            <h1>Decision Scorecard</h1>
+            <p class="subtitle">Evaluate your loan or purchase decision by answering the questions below.</p>
+        </div>
+        <button class="btn-clear" onclick="clearResponses()">Clear Responses</button>
+    </div>
 
     <div class="question-list" id="questionList">
         <!-- Questions rendered dynamically -->
@@ -268,7 +318,8 @@
         { id: 7, text: "Is it a genuine 0% EMI with no hidden fees or higher pricing?", yesPts: 1, noPts: 0 }
     ];
 
-    const answers = {};
+    // Load saved answers from LocalStorage (if available)
+    let answers = JSON.parse(localStorage.getItem('emiScorecardAnswers')) || {};
 
     function initQuestions() {
         const container = document.getElementById('questionList');
@@ -293,6 +344,9 @@
                 </div>
             </div>
         `).join('');
+
+        // Calculate score with restored answers
+        calculateScore();
     }
 
     function toggleAnswer(questionId, option) {
@@ -301,6 +355,16 @@
         } else {
             answers[questionId] = option;
         }
+
+        // Save progress to LocalStorage
+        localStorage.setItem('emiScorecardAnswers', JSON.stringify(answers));
+
+        calculateScore();
+    }
+
+    function clearResponses() {
+        answers = {};
+        localStorage.removeItem('emiScorecardAnswers');
         calculateScore();
     }
 
@@ -351,11 +415,9 @@
 
         scoreDisplay.textContent = score;
 
-        const minPossible = -6;
-        const maxPossible = 6;
-        const normalizedPercent = Math.max(0, Math.min(100, ((score - minPossible) / (maxPossible - minPossible)) * 100));
-
-        barFill.style.width = normalizedPercent + '%';
+        // Fill progress bar based on completion (fills to 100% when all questions are answered)
+        const completionPercent = (totalAnswered / questions.length) * 100;
+        barFill.style.width = completionPercent + '%';
 
         let currentColorClass = '';
 
@@ -391,4 +453,4 @@
 </script>
 
 </body>
-</html> 
+</html>
