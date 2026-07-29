@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMI Decision Scorecard</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #2563eb;
+            --green: #16a34a;
+            --yellow: #ca8a04;
+            --red: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 32px 16px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 660px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+            padding: 32px;
+            border: 1px solid var(--border-color);
+        }
+
+        h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin: 0 0 8px 0;
+            text-align: center;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.925rem;
+            margin: 0 0 24px 0;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .question-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .question-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            background-color: #f8fafc;
+            border: 1px solid #f1f5f9;
+            border-radius: 12px;
+            gap: 16px;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .question-item:hover {
+            border-color: #cbd5e1;
+        }
+
+        .question-text {
+            font-size: 0.95rem;
+            font-weight: 500;
+            line-height: 1.35;
+            flex: 1;
+        }
+
+        .options {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-option {
+            padding: 8px 20px;
+            border: 1px solid var(--border-color);
+            background-color: #ffffff;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.875rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 68px;
+            outline: none;
+        }
+
+        .btn-option:hover {
+            border-color: #94a3b8;
+            background-color: #f1f5f9;
+            transform: translateY(-1px);
+        }
+
+        .btn-option:active {
+            transform: translateY(0);
+        }
+
+        .btn-option.selected-yes {
+            background-color: var(--green);
+            color: #ffffff;
+            border-color: var(--green);
+            box-shadow: 0 2px 8px rgba(22, 163, 74, 0.25);
+        }
+
+        .btn-option.selected-no {
+            background-color: var(--red);
+            color: #ffffff;
+            border-color: var(--red);
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25);
+        }
+
+        /* Score Dashboard Block */
+        .score-card {
+            margin-top: 32px;
+            padding: 24px;
+            border-radius: 16px;
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            text-align: center;
+        }
+
+        .score-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .score-value {
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 16px;
+            transition: color 0.3s ease;
+            color: var(--text-muted);
+        }
+
+        /* Broad Rounded Progress Bar */
+        .bar-container {
+            width: 100%;
+            height: 20px;
+            background-color: #e2e8f0;
+            border-radius: 9999px;
+            overflow: hidden;
+            margin: 18px 0;
+            position: relative;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #94a3b8;
+            border-radius: 9999px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
+        }
+
+        .verdict {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .verdict-desc {
+            font-size: 0.9rem;
+            color: #475569;
+            line-height: 1.5;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+
+<main class="container">
+    <h1>Decision Scorecard</h1>
+    <p class="subtitle">Evaluate your loan or purchase decision by answering the questions below.</p>
+
+    <div class="question-list" id="questionList">
+        <!-- Questions rendered dynamically -->
+    </div>
+
+    <section class="score-card" aria-live="polite">
+        <div class="score-title">Decision Score</div>
+        <div class="score-value" id="scoreDisplay">0</div>
+        
+        <div class="bar-container">
+            <div class="bar-fill" id="barFill"></div>
+        </div>
+
+        <div class="verdict" id="verdictDisplay">Select answers to calculate score</div>
+        <div class="verdict-desc" id="verdictDesc"></div>
+    </section>
+</main>
+
+<script>
+    // Original list order preserved
+    // isMustPass: true flags essential conditions that trigger a mandatory knockout if answered "No"
+    const questions = [
+        { id: 1, text: "Loan rate lower than expected investment return?", pts: 1, isMustPass: false },
+        { id: 2, text: "Can EMI be paid comfortably?", pts: 1, isMustPass: true },
+        { id: 3, text: "Emergency fund remains intact?", pts: 1, isMustPass: true },
+        { id: 4, text: "Do you already have any expensive loans or credit card debt?", pts: 1, isMustPass: true },
+        { id: 5, text: "EMI ends before the item's useful life?", pts: 1, isMustPass: false },
+        { id: 6, text: "Will this generate a income?", pts: 2, isMustPass: false },
+        { id: 7, text: "Genuine 0% EMI (no hidden costs)?", pts: 1, isMustPass: false }
+    ];
+
+    const answers = {};
+
+    function initQuestions() {
+        const container = document.getElementById('questionList');
+        container.innerHTML = questions.map((q) => `
+            <div class="question-item">
+                <span class="question-text">${q.text}</span>
+                <div class="options">
+                    <button 
+                        id="btn-${q.id}-yes"
+                        class="btn-option" 
+                        aria-pressed="false"
+                        onclick="toggleAnswer(${q.id}, 'yes')">
+                        Yes
+                    </button>
+                    <button 
+                        id="btn-${q.id}-no"
+                        class="btn-option" 
+                        aria-pressed="false"
+                        onclick="toggleAnswer(${q.id}, 'no')">
+                        No
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function toggleAnswer(questionId, option) {
+        if (answers[questionId] === option) {
+            delete answers[questionId];
+        } else {
+            answers[questionId] = option;
+        }
+        updateButtonStates(questionId);
+        calculateScore();
+    }
+
+    function updateButtonStates(questionId) {
+        const yesBtn = document.getElementById(`btn-${questionId}-yes`);
+        const noBtn = document.getElementById(`btn-${questionId}-no`);
+        const currentAnswer = answers[questionId];
+
+        yesBtn.className = `btn-option ${currentAnswer === 'yes' ? 'selected-yes' : ''}`;
+        yesBtn.setAttribute('aria-pressed', currentAnswer === 'yes');
+
+        noBtn.className = `btn-option ${currentAnswer === 'no' ? 'selected-no' : ''}`;
+        noBtn.setAttribute('aria-pressed', currentAnswer === 'no');
+    }
+
+    function calculateScore() {
+        let score = 0;
+        let totalAnswered = Object.keys(answers).length;
+        let mustPassFailed = false;
+
+        questions.forEach(q => {
+            const answer = answers[q.id];
+            if (answer === 'yes') {
+                score += q.pts;
+            } else if (answer === 'no' && q.isMustPass) {
+                mustPassFailed = true; // Knockout triggered
+            }
+        });
+
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const verdictDisplay = document.getElementById('verdictDisplay');
+        const verdictDesc = document.getElementById('verdictDesc');
+        const barFill = document.getElementById('barFill');
+
+        // Reset state if no answers selected
+        if (totalAnswered === 0) {
+            scoreDisplay.textContent = '0';
+            scoreDisplay.style.color = 'var(--text-muted)';
+            barFill.style.width = '0%';
+            barFill.style.backgroundColor = '#94a3b8';
+            verdictDisplay.textContent = 'Select answers to calculate score';
+            verdictDisplay.style.color = 'var(--text-muted)';
+            verdictDesc.textContent = '';
+            return;
+        }
+
+        scoreDisplay.textContent = score;
+
+        // Max possible score is 7
+        const fillPercent = Math.min(100, (score / 7) * 100);
+
+        // KNOCKOUT RULE: Failed any must-pass condition
+        if (mustPassFailed) {
+            barFill.style.width = '100%';
+            barFill.style.backgroundColor = 'var(--red)';
+            scoreDisplay.style.color = 'var(--red)';
+            verdictDisplay.style.color = 'var(--red)';
+            verdictDisplay.textContent = '❌ Do not take the loan';
+            verdictDesc.textContent = 'First clear your existing EMIs before taking new loan';
+            return;
+        }
+
+        // Must-Pass Conditions OK: Judge by score thresholds
+        barFill.style.width = fillPercent + '%';
+
+        if (score >= 4) {
+            const color = 'var(--green)';
+            barFill.style.backgroundColor = color;
+            scoreDisplay.style.color = color;
+            verdictDisplay.style.color = color;
+            verdictDisplay.textContent = '✅ Good Decision';
+            verdictDesc.textContent = 'strong financial factors supports taking this loan.';
+        } else if (score >= 2) {
+            const color = 'var(--yellow)';
+            barFill.style.backgroundColor = color;
+            scoreDisplay.style.color = color;
+            verdictDisplay.style.color = color;
+            verdictDisplay.textContent = '⚠️ Acceptable, but review terms';
+            verdictDesc.textContent = 'Acceptable decision, but review loan terms, interest rates, or purchase alternatives.';
+        } else {
+            const color = 'var(--red)';
+            barFill.style.backgroundColor = color;
+            scoreDisplay.style.color = color;
+            verdictDisplay.style.color = color;
+            verdictDisplay.textContent = '❌ Not an attractive decision';
+            verdictDesc.textContent = 'The loan lacks sufficient financial benefit or value to be worth taking right now.';
+        }
+
+        if (totalAnswered < questions.length) {
+            verdictDesc.textContent += ` (${totalAnswered} of ${questions.length} answered)`;
+        }
+    }
+
+    initQuestions();
+</script>
+
+</body>
+</html>
