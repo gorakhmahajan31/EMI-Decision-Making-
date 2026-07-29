@@ -26,25 +26,26 @@
             background-color: var(--bg-color);
             color: var(--text-main);
             margin: 0;
-            padding: 32px 16px;
+            padding: 24px 16px;
             display: flex;
             justify-content: center;
             align-items: flex-start;
             min-height: 100vh;
         }
 
+        /* Responsive Main Container */
         .container {
             width: 100%;
-            max-width: 660px;
+            max-width: 900px; /* Expands wider on large screens */
             background: var(--card-bg);
             border-radius: 20px;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
-            padding: 32px;
+            padding: clamp(20px, 4vw, 40px); /* Fluid padding scaling */
             border: 1px solid var(--border-color);
         }
 
         h1 {
-            font-size: 1.65rem;
+            font-size: clamp(1.4rem, 2.5vw, 2rem);
             font-weight: 800;
             letter-spacing: -0.02em;
             margin: 0 0 8px 0;
@@ -53,7 +54,7 @@
 
         p.subtitle {
             color: var(--text-muted);
-            font-size: 0.925rem;
+            font-size: clamp(0.875rem, 1.5vw, 1rem);
             margin: 0 0 24px 0;
             text-align: center;
             line-height: 1.4;
@@ -63,13 +64,14 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
+            width: 100%;
         }
 
         .question-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 14px 18px;
+            padding: 16px 20px;
             background-color: #f8fafc;
             border: 1px solid #f1f5f9;
             border-radius: 12px;
@@ -82,20 +84,20 @@
         }
 
         .question-text {
-            font-size: 0.95rem;
+            font-size: clamp(0.9rem, 1.2vw, 1.05rem);
             font-weight: 500;
-            line-height: 1.35;
+            line-height: 1.4;
             flex: 1;
         }
 
         .options {
             display: flex;
-            gap: 8px;
+            gap: 10px;
             flex-shrink: 0;
         }
 
         .btn-option {
-            padding: 8px 20px;
+            padding: 10px 24px;
             border: 1px solid var(--border-color);
             background-color: #ffffff;
             color: var(--text-main);
@@ -105,8 +107,9 @@
             cursor: pointer;
             user-select: none;
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            min-width: 68px;
+            min-width: 72px;
             outline: none;
+            text-align: center;
         }
 
         .btn-option:hover {
@@ -119,14 +122,22 @@
             transform: translateY(0);
         }
 
-        .btn-option.selected-yes {
+        /* Dynamic Decision Colors for Selected Buttons */
+        .btn-option.selected-green {
             background-color: var(--green);
             color: #ffffff;
             border-color: var(--green);
             box-shadow: 0 2px 8px rgba(22, 163, 74, 0.25);
         }
 
-        .btn-option.selected-no {
+        .btn-option.selected-yellow {
+            background-color: var(--yellow);
+            color: #ffffff;
+            border-color: var(--yellow);
+            box-shadow: 0 2px 8px rgba(202, 138, 4, 0.25);
+        }
+
+        .btn-option.selected-red {
             background-color: var(--red);
             color: #ffffff;
             border-color: var(--red);
@@ -136,12 +147,13 @@
         /* Score Dashboard Block */
         .score-card {
             margin-top: 32px;
-            padding: 24px;
+            padding: clamp(20px, 3vw, 32px);
             border-radius: 16px;
             background-color: #ffffff;
             border: 1px solid var(--border-color);
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
             text-align: center;
+            width: 100%;
         }
 
         .score-title {
@@ -154,7 +166,7 @@
         }
 
         .score-value {
-            font-size: 3rem;
+            font-size: clamp(2.5rem, 5vw, 3.5rem);
             font-weight: 900;
             line-height: 1;
             margin-bottom: 16px;
@@ -183,7 +195,7 @@
         }
 
         .verdict {
-            font-size: 1.25rem;
+            font-size: clamp(1.1rem, 2vw, 1.35rem);
             font-weight: 800;
             margin-bottom: 8px;
             transition: color 0.3s ease;
@@ -193,8 +205,33 @@
             font-size: 0.9rem;
             color: #475569;
             line-height: 1.5;
-            max-width: 520px;
+            max-width: 600px;
             margin: 0 auto;
+        }
+
+        /* Mobile Adaptations */
+        @media (max-width: 580px) {
+            body {
+                padding: 12px 8px;
+            }
+
+            .container {
+                border-radius: 14px;
+            }
+
+            .question-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .options {
+                width: 100%;
+            }
+
+            .btn-option {
+                flex: 1;
+            }
         }
     </style>
 </head>
@@ -222,16 +259,13 @@
 </main>
 
 <script>
-    // Original list order preserved
-    // isMustPass: true flags essential conditions that trigger a mandatory knockout if answered "No"
     const questions = [
-        { id: 1, text: "Loan rate lower than expected investment return?", pts: 1, isMustPass: false },
-        { id: 2, text: "Can EMI be paid comfortably?", pts: 1, isMustPass: true },
-        { id: 3, text: "Emergency fund remains intact?", pts: 1, isMustPass: true },
-        { id: 4, text: "Free from high-interest debt or credit card balances?", pts: 1, isMustPass: true },
-        { id: 5, text: "EMI ends before the item's useful life?", pts: 1, isMustPass: false },
-        { id: 6, text: "Will this generate an income?", pts: 2, isMustPass: false },
-        { id: 7, text: "Genuine 0% EMI (no hidden costs)?", pts: 1, isMustPass: false }
+        { id: 2, text: "Can the EMI be paid comfortably without straining your monthly budget?", yesPts: 1, noPts: -2 },
+        { id: 3, text: "Will your emergency fund remain untouched after taking the loan?", yesPts: 1, noPts: -2 },
+        { id: 4, text: "Will the loan be fully repaid before the item reaches the end of its useful life?", yesPts: 1, noPts: -1 },
+        { id: 5, text: "Does the purchase generate income or improve earning potential?", yesPts: 2, noPts: 0 },
+        { id: 6, text: "Is this a luxury purchase that will lose value quickly over time?", yesPts: -2, noPts: 0 },
+        { id: 7, text: "Is it a genuine 0% EMI with no hidden fees or higher pricing?", yesPts: 1, noPts: 0 }
     ];
 
     const answers = {};
@@ -267,33 +301,33 @@
         } else {
             answers[questionId] = option;
         }
-        updateButtonStates(questionId);
         calculateScore();
     }
 
-    function updateButtonStates(questionId) {
-        const yesBtn = document.getElementById(`btn-${questionId}-yes`);
-        const noBtn = document.getElementById(`btn-${questionId}-no`);
-        const currentAnswer = answers[questionId];
+    function updateButtonStates(activeColorClass) {
+        questions.forEach(q => {
+            const yesBtn = document.getElementById(`btn-${q.id}-yes`);
+            const noBtn = document.getElementById(`btn-${q.id}-no`);
+            const currentAnswer = answers[q.id];
 
-        yesBtn.className = `btn-option ${currentAnswer === 'yes' ? 'selected-yes' : ''}`;
-        yesBtn.setAttribute('aria-pressed', currentAnswer === 'yes');
+            yesBtn.className = `btn-option ${currentAnswer === 'yes' ? activeColorClass : ''}`;
+            yesBtn.setAttribute('aria-pressed', currentAnswer === 'yes');
 
-        noBtn.className = `btn-option ${currentAnswer === 'no' ? 'selected-no' : ''}`;
-        noBtn.setAttribute('aria-pressed', currentAnswer === 'no');
+            noBtn.className = `btn-option ${currentAnswer === 'no' ? activeColorClass : ''}`;
+            noBtn.setAttribute('aria-pressed', currentAnswer === 'no');
+        });
     }
 
     function calculateScore() {
         let score = 0;
         let totalAnswered = Object.keys(answers).length;
-        let mustPassFailed = false;
 
         questions.forEach(q => {
             const answer = answers[q.id];
             if (answer === 'yes') {
-                score += q.pts;
-            } else if (answer === 'no' && q.isMustPass) {
-                mustPassFailed = true; // Knockout triggered
+                score += q.yesPts;
+            } else if (answer === 'no') {
+                score += q.noPts;
             }
         });
 
@@ -311,58 +345,50 @@
             verdictDisplay.textContent = 'Select answers to calculate score';
             verdictDisplay.style.color = 'var(--text-muted)';
             verdictDesc.textContent = '';
+            updateButtonStates('');
             return;
         }
 
         scoreDisplay.textContent = score;
 
-        // Max possible score is 7
-        const fillPercent = Math.min(100, (score / 7) * 100);
+        const minPossible = -6;
+        const maxPossible = 6;
+        const normalizedPercent = Math.max(0, Math.min(100, ((score - minPossible) / (maxPossible - minPossible)) * 100));
 
-        // KNOCKOUT RULE: Failed any must-pass condition
-        if (mustPassFailed) {
-            barFill.style.width = '100%';
-            barFill.style.backgroundColor = 'var(--red)';
-            scoreDisplay.style.color = 'var(--red)';
-            verdictDisplay.style.color = 'var(--red)';
-            verdictDisplay.textContent = '❌ Do not take the loan';
-            verdictDesc.textContent = 'First clear your existing high-interest debt before taking a new loan.';
-            return;
-        }
+        barFill.style.width = normalizedPercent + '%';
 
-        // Must-Pass Conditions OK: Judge by score thresholds
-        barFill.style.width = fillPercent + '%';
+        let currentColorClass = '';
 
         if (score >= 4) {
             const color = 'var(--green)';
+            currentColorClass = 'selected-green';
             barFill.style.backgroundColor = color;
             scoreDisplay.style.color = color;
             verdictDisplay.style.color = color;
             verdictDisplay.textContent = '✅ Good Decision';
-            verdictDesc.textContent = 'Strong financial factors support taking this loan.';
         } else if (score >= 2) {
             const color = 'var(--yellow)';
+            currentColorClass = 'selected-yellow';
             barFill.style.backgroundColor = color;
             scoreDisplay.style.color = color;
             verdictDisplay.style.color = color;
             verdictDisplay.textContent = '⚠️ Acceptable, but review terms';
-            verdictDesc.textContent = 'Acceptable decision, but review loan terms, interest rates, or purchase alternatives.';
         } else {
             const color = 'var(--red)';
+            currentColorClass = 'selected-red';
             barFill.style.backgroundColor = color;
             scoreDisplay.style.color = color;
             verdictDisplay.style.color = color;
-            verdictDisplay.textContent = '❌ Not an attractive decision';
-            verdictDesc.textContent = 'The loan lacks sufficient financial benefit or value to be worth taking right now.';
+            verdictDisplay.textContent = '❌ Bad Decision';
+            verdictDesc.textContent = '';
         }
 
-        if (totalAnswered < questions.length) {
-            verdictDesc.textContent += ` (${totalAnswered} of ${questions.length} answered)`;
-        }
+        // Apply active decision color to buttons
+        updateButtonStates(currentColorClass);
     }
 
     initQuestions();
 </script>
 
 </body>
-</html>
+</html> 
